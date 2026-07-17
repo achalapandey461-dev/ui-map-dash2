@@ -1,38 +1,67 @@
 import React from 'react';
 import { MapPin, X } from 'lucide-react';
-import { JAIPUR_LOCATIONS } from '../utils/safetyScoring';
 
 interface LocationSearchProps {
   label: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
+  onLocationSelect?: (location: any) => void;
   isNightMode: boolean;
 }
 
-export function LocationSearch({
+ export function LocationSearch({
   label,
   placeholder,
   value,
   onChange,
+  onLocationSelect,
   isNightMode,
-}: LocationSearchProps) {
+}: LocationSearchProps){
   const [showSuggestions, setShowSuggestions] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
-  const suggestions = Object.keys(JAIPUR_LOCATIONS).filter(loc =>
-    loc.toLowerCase().includes(value.toLowerCase()) && loc.toLowerCase() !== value.toLowerCase()
-  );
+  const [suggestions, setSuggestions] = React.useState<any[]>([]);
+  
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(e.target.value);
+const handleInputChange = async (
+  e: React.ChangeEvent<HTMLInputElement>
+) => {
+  const query = e.target.value;
+
+  onChange(query);
+
+  if (query.length < 2) {
+    setSuggestions([]);
+    return;
+  }
+
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`
+    );
+
+    const data = await res.json();
+
+    setSuggestions(data);
     setShowSuggestions(true);
-  };
+  } catch (err) {
+    console.error(err);
+  }
+};
+  
 
-  const handleSelectSuggestion = (suggestion: string) => {
-    onChange(suggestion);
-    setShowSuggestions(false);
-  };
+  const handleSelectSuggestion = (suggestion: any) => {
+  onChange(suggestion.display_name);
+
+  onLocationSelect?.({
+    lat: parseFloat(suggestion.lat),
+    lng: parseFloat(suggestion.lon),
+    address: suggestion.display_name,
+  });
+
+  setShowSuggestions(false);
+};
 
   const handleClear = () => {
     onChange('');
@@ -43,10 +72,11 @@ export function LocationSearch({
     setShowSuggestions(true);
   };
 
-  const handleBlur = () => {
-    // Delay to allow click on suggestions
-    setTimeout(() => setShowSuggestions(false), 200);
-  };
+ const handleBlur = () => {
+  setTimeout(() => {
+    setShowSuggestions(false);
+  }, 300);
+};
 
   return (
     <div className="relative">
@@ -89,11 +119,11 @@ export function LocationSearch({
             isNightMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
           }`}
         >
-          {suggestions.slice(0, 5).map((suggestion) => (
+          {suggestions.slice(0, 5).map((suggestion : any) => (
             <button
-              key={suggestion}
+              key={suggestion.place_id}
               type="button"
-              onClick={() => handleSelectSuggestion(suggestion)}
+              onMouseDown={() => handleSelectSuggestion(suggestion)}
               className={`w-full px-4 py-3 text-left text-sm transition-colors ${
                 isNightMode
                   ? 'text-gray-300 hover:bg-gray-700'
@@ -101,7 +131,7 @@ export function LocationSearch({
               }`}
             >
               <MapPin className="w-4 h-4 inline mr-2 text-gray-400" />
-              {suggestion}
+              {suggestion.display_name}
             </button>
           ))}
         </div>

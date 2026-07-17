@@ -35,18 +35,29 @@ const markerIcon = new L.Icon({
 });
 
 function ChangeView({
-  center,
+  origin,
+  destination,
 }: {
-  center: [number, number];
+  origin: Location | null;
+  destination: Location | null;
 }) {
   const map = useMap();
 
   useEffect(() => {
-    map.flyTo(center, 15, {
-      animate: true,
-      duration: 1.5,
-    });
-  }, [center]);
+    if (origin && destination) {
+      const bounds = L.latLngBounds(
+        [origin.lat, origin.lng],
+        [destination.lat, destination.lng]
+      );
+
+      map.fitBounds(bounds, {
+        padding: [80, 80],
+        animate: true,
+      });
+    } else if (origin) {
+      map.flyTo([origin.lat, origin.lng], 15);
+    }
+  }, [origin, destination, map]);
 
   return null;
 }
@@ -61,12 +72,14 @@ export default function SafetyMap({
   currentLocation,
   onRouteSelect,
 }: SafetyMapProps) {
+  console.log("Origin:", origin);
+console.log("Destination:", destination);
 
   const center: [number, number] =
-    currentLocation
-      ? [currentLocation.lat, currentLocation.lng]
-      : origin
+    origin
       ? [origin.lat, origin.lng]
+      : currentLocation
+      ? [currentLocation.lat, currentLocation.lng]
       : [26.9124, 75.7873];
 
   const [movingIndex, setMovingIndex] = useState(0);
@@ -104,18 +117,26 @@ export default function SafetyMap({
   return (
 
     <MapContainer
+    key={
+  origin
+    ? `${origin.lat}-${origin.lng}-${destination?.lat}-${destination?.lng}`
+    : "default"
+}
       center={center}
       zoom={15}
       scrollWheelZoom={true}
   dragging={true}
       style={{
         width: "100%",
-        height: "500px",
+        height: "100%",
         zIndex:0,
       }}
     >
 
-      <ChangeView center={center} />
+      <ChangeView
+  origin={origin}
+  destination={destination}
+/>
 
       <TileLayer
         attribution="© OpenStreetMap"

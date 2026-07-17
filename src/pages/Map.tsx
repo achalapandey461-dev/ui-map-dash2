@@ -22,17 +22,12 @@ import RouteCard from "../components/RouteCard";
 import SOSButton from "../components/SOSButton";
 import TripSharing from "../components/TripSharing";
 import { SettingsPanel } from "../components/SettingsPanel.tsx";
-export default function MapView() {const [origin] = useState<Location | null>({
-  lat: 26.9124,
-  lng: 75.7873,
-  address: "Jaipur Railway Station",
-});
+export default function MapView()
+ {const [origin, setOrigin] = useState<Location | null>(null);
 
-const [destination] = useState<Location | null>({
-  lat: 26.9239,
-  lng: 75.8267,
-  address: "MI Road",
-});
+
+const [destination, setDestination] = useState<Location | null>(null);
+
 
 const [routes, setRoutes] = useState<Route[]>([]);
 
@@ -50,30 +45,39 @@ const [currentLocation] = useState<Location | null>({
 const [from, setFrom] = useState("");
 
 const [to, setTo] = useState("");
+const [fromLocation, setFromLocation] = useState<Location | null>(null);
+const [toLocation, setToLocation] = useState<Location | null>(null);
+
 const handleFindRoute = () => {
-  if (!origin || !destination) return;
+  if (!fromLocation || !toLocation) {
+    alert("Please select locations from the suggestions.");
+    return;
+  }
+
+  setOrigin(fromLocation);
+  setDestination(toLocation);
 
   const generatedRoutes = generateDemoRoutes(
-    origin,
-    destination,
+    fromLocation,
+    toLocation,
     false
   );
 
   setRoutes(generatedRoutes);
   setSelectedRoute(generatedRoutes[0]);
 };
-  
 
   return (
-    <div className="h-[calc(100vh-8rem)] md:h-[calc(100vh-4rem)] flex flex-col md:flex-row gap-4 relative">
+    <div className="h-screen w-screen relative overflow-hidden">
       {/* Floating Search / Panel */}
-     <div className="absolute top-4 left-4 z-20 w-80 space-y-3">
+     <div className="absolute top-4 left-4 z-[99999] w-80 space-y-3 pointer-events-auto">
 
   <LocationSearch
   label="From"
   placeholder="Enter starting point"
   value={from}
   onChange={setFrom}
+  onLocationSelect={setFromLocation}
   isNightMode={false}
 />
 
@@ -82,10 +86,15 @@ const handleFindRoute = () => {
   placeholder="Enter destination"
   value={to}
   onChange={setTo}
+  onLocationSelect={setToLocation}
   isNightMode={false}
 />
 <button
-  onClick={handleFindRoute}
+  onClick={() => {
+    console.log("Button Clicked");
+    alert("finding route");
+    handleFindRoute();
+  }}
   className="w-full rounded-lg bg-blue-600 py-2 text-white hover:bg-blue-700"
 >
   Find Safe Route
@@ -144,22 +153,19 @@ const handleFindRoute = () => {
           
             
 
-      {/* Map Actions */}
-      <div className="absolute bottom-4 right-4 z-10 flex flex-col gap-2">
-        <SOSButton />
-
+     
+     {/* Floating Share Trip */}
+<div className="fixed top-6 right-6 z-[9999]">
   <TripSharing />
+</div>
 
-  {/*<SettingsPanel
-  isOpen={true}
-  onClose={() => {}}
-  isNightMode={false}
-/>*/}
-
+{/* Floating SOS */}
+<div className="fixed bottom-6 right-6 z-[9999]">
+  <SOSButton />
 </div>
 
       {/* Map Placeholder */}
-      <div className="flex-1 h-[500px] rounded-2xl overflow-hidden border border-slate-700">
+      <div className="absolute inset-0">
   <SafetyMap
   origin={origin}
   destination={destination}

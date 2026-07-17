@@ -88,23 +88,22 @@ export default function TripSharing({
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center">
-
+        <div className="fixed inset-0 z-[99999] flex items-start justify-end pt-6 pr-6">
 
           {/* Blur Background */}
 
           <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-md"
+            className="fixed inset-0 bg-black/50 backdrop-blur-md z-[99998]"
             onClick={() => setIsOpen(false)}
           />
 
           {/* Modal */}
 
           <div
-            className={`relative z-[100000]  w-full max-w-xl mx-4 rounded-3xl overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-300 ${
+            className={`relative z-[100001] pointer-events-auto w-full max-w-xl mx-4 rounded-3xl overflow-hidden shadow-2xl ${
               isNightMode
                 ? "bg-gray-900 text-white border border-gray-700"
-                : "bg-white text-gray-900"
+                : "bg-white text-gray-700"
             }`}
           >
                       {/* Header */}
